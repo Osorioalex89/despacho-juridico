@@ -254,7 +254,7 @@ export default function OlvideContrasenaPage() {
                   fontFamily: "'Inter',sans-serif", fontSize: '13px',
                   color: 'rgba(255,255,255,0.45)', margin: 0, lineHeight: 1.6,
                 }}>
-                  El despacho revisara tu solicitud y te enviara una contrasena temporal a tu correo registrado.
+                  El despacho revisara tu solicitud. Cuando sea aprobada recibiras un enlace en tu correo para establecer tu nueva contrasena.
                 </p>
               </div>
               <button className="oc-back-btn" onClick={() => navigate('/login')} translate="no">
