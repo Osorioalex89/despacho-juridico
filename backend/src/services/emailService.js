@@ -62,6 +62,9 @@ const gmailTransport = (gmailUser && gmailPass)
       secure: true,
       auth: { user: gmailUser, pass: gmailPass },
       family: 4,
+      connectionTimeout: 8000,
+      greetingTimeout:   8000,
+      socketTimeout:     10000,
     })
   : null
 
