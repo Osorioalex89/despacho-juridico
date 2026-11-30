@@ -297,6 +297,9 @@ Responde con este JSON:
 }
 
 Reglas: máximo 4 acciones recomendadas, máximo 3 alertas (array vacío si no hay). Riesgo alto si hay plazos próximos, contraparte activa o documentos urgentes.
+- "Fecha límite" es una fecha de control interno capturada por el despacho, no necesariamente un plazo procesal. Si ya pasó, indícalo como "fecha límite interna vencida: verificar si sigue vigente", sin asumir consecuencias procesales.
+- No afirmes consecuencias jurídicas (prescripción, caducidad, preclusión, sanciones, rebeldía, etc.) que no consten en el expediente. Si consideras que podría aplicar alguna, menciónala como posibilidad con "(a verificar)".
+- No cites artículos, tesis ni jurisprudencia; este reporte es un resumen operativo, no una opinión jurídica.
 ${CLOSING_REMINDER(nonce)}`
 
   const completion = await groq.chat.completions.create({
