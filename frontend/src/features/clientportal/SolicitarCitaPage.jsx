@@ -11,7 +11,10 @@ export default function SolicitarCitaPage() {
   const [exito,  setExito]  = useState(false)
   const [error,  setError]  = useState('')
 
-  const hoy = new Date().toISOString().split('T')[0]
+  // Fecha local (no toISOString: en UTC, desde las 18:00 en México ya es "mañana"
+  // y el navegador bloquea elegir hoy como fecha mínima).
+  const d   = new Date()
+  const hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
   const handleChange = e => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
