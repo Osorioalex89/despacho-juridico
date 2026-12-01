@@ -10,6 +10,27 @@ import { notifyNewCaseComment, notifyMovimientoProcesal, notifyNuevoCasoAsignado
 import { notifyUsers, notifyClientes, notifyAdmins } from '../services/notificationService.js'
 import { logAction, ACTIONS } from '../services/auditLogger.js'
 
+// Los <input type="date"> y <select> vacíos llegan como '' — MySQL los rechaza
+// en columnas DATE/INT ("Incorrect date value: 'Invalid date'"). Se guardan como NULL.
+// undefined se respeta para no borrar campos en updates parciales.
+const blankToNull = (v) => (v === '' ? null : v)
+
+// Siguiente folio del año: parte del folio más alto existente (incluye casos en
+// papelera), no del conteo — el conteo baja con soft-delete/purga y repetía folios.
+const siguienteFolio = async (t) => {
+  const year   = new Date().getFullYear()
+  const prefix = `EXP-${year}-`
+  const ultimo = await Case.findOne({
+    where:       { folio: { [Op.like]: `${prefix}%` } },
+    order:       [['folio', 'DESC']],
+    paranoid:    false,
+    transaction: t,
+    lock:        t.LOCK.UPDATE,
+  })
+  const n = ultimo ? (parseInt(ultimo.folio.slice(prefix.length), 10) || 0) : 0
+  return `${prefix}${String(n + 1).padStart(4, '0')}`
+}
+
 // GET /api/casos
 export const getCasos = async (req, res) => {
   try {
@@ -99,12 +120,15 @@ export const createCaso = async (req, res) => {
 
     // Generar folio único con transacción para evitar duplicados bajo concurrencia
     const caso = await sequelize.transaction(async (t) => {
-      const total = await Case.count({ transaction: t, lock: t.LOCK.UPDATE })
-      const folio = `EXP-${new Date().getFullYear()}-${String(total + 1).padStart(4, '0')}`
+      const folio = await siguienteFolio(t)
       return Case.create({
         folio, asunto, tipo, estado: estado || 'activo', descripcion,
-        id_cliente, id_abogado, juzgado, exp_externo, contraparte,
-        fecha_apertura, fecha_limite, notas,
+        id_cliente:   blankToNull(id_cliente),
+        id_abogado:   blankToNull(id_abogado),
+        juzgado, exp_externo, contraparte,
+        fecha_apertura,
+        fecha_limite: blankToNull(fecha_limite),
+        notas,
       }, { transaction: t })
     })
 
@@ -157,8 +181,12 @@ export const updateCaso = async (req, res) => {
     } = req.body
 
     await caso.update({
-      asunto, tipo, estado, descripcion, id_cliente, id_abogado,
-      juzgado, exp_externo, contraparte, fecha_apertura, fecha_limite, notas
+      asunto, tipo, estado, descripcion,
+      id_cliente:   blankToNull(id_cliente),
+      id_abogado:   blankToNull(id_abogado),
+      juzgado, exp_externo, contraparte, fecha_apertura,
+      fecha_limite: blankToNull(fecha_limite),
+      notas
     })
 
     res.json({ message: 'Caso actualizado exitosamente', caso })
